@@ -1,0 +1,172 @@
+{
+  "common": {
+    "refresh": "Refresh",
+    "search": "Search",
+    "loading": "Loading...",
+    "total": "Total {{total}} items",
+    "action": "Action",
+    "unknownError": "Unknown error",
+    "loadFailed": "Failed to Load"
+  },
+  "menu": {
+    "home": "Home",
+    "catalog": "Module Catalog",
+    "import": "Import",
+    "proxyDownload": "Proxy Download",
+    "system": "System Info",
+    "logs": "Logs",
+    "config": "Configuration"
+  },
+  "home": {
+    "welcome": "Welcome to Athens Go Proxy",
+    "subtitle": "A Go module proxy that caches modules for faster, more reliable builds",
+    "browseModules": "Browse Modules",
+    "stats": {
+      "storageBackends": "Storage Backends",
+      "downloadModes": "Download Modes",
+      "protocolSupport": "Protocol Support",
+      "openSource": "Open Source"
+    },
+    "features": "Features",
+    "featureList": {
+      "fastCaching": {
+        "title": "Fast Caching",
+        "desc": "Cache Go modules locally for faster subsequent downloads"
+      },
+      "secureStorage": {
+        "title": "Secure Storage",
+        "desc": "Support MongoDB, MinIO, S3, Azure Blob and more"
+      },
+      "asyncDownloads": {
+        "title": "Async Downloads",
+        "desc": "Asynchronous module fetching with configurable modes"
+      },
+      "highAvailability": {
+        "title": "High Availability",
+        "desc": "Distributed single-flight and horizontal scaling"
+      },
+      "protocolSupport": {
+        "title": "Go Proxy Protocol",
+        "desc": "Full implementation of Go module download protocol"
+      },
+      "webDashboard": {
+        "title": "Web Dashboard",
+        "desc": "Beautiful interface to browse and manage cached modules"
+      }
+    },
+    "quickStart": "Quick Start",
+    "setGoproxy": "1. Set GOPROXY:",
+    "useInProject": "2. Use in your project:"
+  },
+  "catalog": {
+    "title": "Module Catalog",
+    "module": "Module",
+    "version": "Version",
+    "info": "Info",
+    "mod": "Mod",
+    "searchPlaceholder": "Search modules or versions...",
+    "stats": {
+      "totalModules": "Total Modules",
+      "totalVersions": "Total Versions"
+    }
+  },
+  "system": {
+    "title": "System Information",
+    "versionInfo": "Version Info",
+    "runtimeInfo": "Runtime Info",
+    "storageBackend": "Storage Backend",
+    "downloadSettings": "Download Settings",
+    "labels": {
+      "version": "Version",
+      "goVersion": "Go Version",
+      "osArch": "OS/Arch",
+      "branch": "Branch",
+      "revision": "Revision",
+      "buildTime": "Build Time",
+      "failedToFetch": "Failed to fetch version info",
+      "status": "Status",
+      "uptime": "Uptime",
+      "goRoutines": "Go Routines",
+      "memoryUsage": "Memory Usage",
+      "memoryPercent": "Memory Percent",
+      "type": "Type",
+      "url": "URL",
+      "database": "Database",
+      "mode": "Mode",
+      "networkMode": "Network Mode",
+      "workers": "Workers",
+      "timeout": "Timeout",
+      "cpuUsage": "CPU Usage",
+      "cpuCores": "CPU Cores",
+      "startStream": "Start Live Monitoring",
+      "stopStream": "Stop Live Monitoring"
+    },
+    "status": {
+      "running": "Running",
+      "connected": "Connected",
+      "calculating": "Calculating...",
+      "monitoring": "Monitoring..."
+    }
+  },
+  "config": {
+    "title": "Configuration",
+    "searchPlaceholder": "Search configuration...",
+    "categories": {
+      "core": "Core",
+      "workers": "Workers",
+      "storage": "Storage",
+      "download": "Download",
+      "observability": "Observability",
+      "singleFlight": "SingleFlight"
+    },
+    "columns": {
+      "category": "Category",
+      "name": "Name",
+      "value": "Value",
+      "envVar": "Env Variable",
+      "description": "Description"
+    }
+  },
+  "logs": {
+    "title": "Logs",
+    "refresh": "Refresh",
+    "pause": "Pause",
+    "resume": "Resume",
+    "noLogs": "No logs available",
+    "filters": {
+      "all": "All",
+      "debug": "DEBUG",
+      "info": "INFO",
+      "warn": "WARN",
+      "error": "ERROR"
+    },
+    "lines": {
+      "50": "50 lines",
+      "100": "100 lines",
+      "200": "200 lines",
+      "500": "500 lines"
+    }
+  },
+  "import": {
+    "title": "Import Dependencies",
+    "alertMessage": "Upload a zip file exported from the catalog page to import modules into the proxy storage.",
+    "alertDesc": "Export format: dependencies/{module}/{version}/{info|mod|zip}. Supports multi-module batch import.",
+    "dragText": "Click or drag zip file to this area to upload",
+    "hint": "Supports a single .zip file exported from the catalog",
+    "failed": "Import failed",
+    "summary": "Total {{total}} modules, {{ok}} succeeded, {{skipped}} skipped, {{fail}} failed",
+    "columns": {
+      "status": "Status",
+      "error": "Error"
+    },
+    "status": {
+      "success": "Success",
+      "skipped": "Exists",
+      "failed": "Failed"
+    },
+    "howToTitle": "Usage",
+    "howTo1": "1. Go to the catalog page, select a module version, click Export to download a zip file",
+    "howTo2": "2. Upload the zip file on this page",
+    "howTo3": "3. The modules will be stored in the proxy backend and available for go get"
+  }
+}

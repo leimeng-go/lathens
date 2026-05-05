@@ -1,0 +1,829 @@
+# This is an example configuration with all supported properties explicitly set
+# 这是一个包含所有支持属性的示例配置文件
+# Most properties can be overridden with environment variables specified in this file
+# 大多数属性可以通过本文件中指定的环境变量覆盖
+# Most properties also have defaults (mentioned in this file) if they are not set in either the config file or the corresponding environment variable
+# 大多数属性在未通过配置文件或环境变量设置时也有默认值（在本文件中有说明）
+
+# If you put this file where you start Athens from as "athens.toml", athens will use it when starting.
+# 如果将此文件命名为 "athens.toml" 并放在 Athens 启动目录下，Athens 启动时将使用它。
+# You can also start athens with -config_file as command line argument to point out a config file.
+# 也可以通过 -config_file 命令行参数指定配置文件路径。
+
+# GoBinary returns the path to the go binary to use. This value can be a name of a binary in your PATH, or the full path
+# GoBinary 指定要使用的 Go 二进制文件路径。可以是 PATH 中的程序名，也可以是完整路径
+# Defaults to "go"
+# 默认值为 "go"
+# Env override: GO_BINARY_PATH
+GoBinary = "go"
+
+# GoEnv specifies the type of environment to run.
+# GoEnv 指定运行环境类型。
+# Supported values are: 'development' and 'production'. Defaults to "development"
+# 支持的值：'development' 和 'production'。默认值为 "development"
+# Env override: GO_ENV
+GoEnv = "development"
+
+# GoBinaryEnvVars are environment variables that you'd like
+# to pass directly to the Go command that Athens runs under the hood.
+# GoBinaryEnvVars 是你希望直接传递给 Athens 底层运行的 Go 命令的环境变量。
+# Athens primarily runs two Go commands:
+# Athens 主要运行两个 Go 命令：
+# 1. `go mod download -json <module>@<version>`
+# 2. `go list -m -json <module>@latest`
+# The go command accepts multiple environment variables that
+# can affect the two processes above such as GONOSUMDB and GOPROXY.
+# Go 命令接受多个可能影响上述两个进程的环境变量，如 GONOSUMDB 和 GOPROXY。
+# Note that athens passes the NoSumPatterns to the two commands above,
+# but the existence of GONOSUMDB in this configuration takes precedence.
+# 注意 Athens 会将 NoSumPatterns 传递给上述两个命令，但此配置中的 GONOSUMDB 优先级更高。
+# Although you can pass any key=value to the Go command here, you can see
+# the list of possible env vars by running `go env`.
+# 虽然你可以在此传递任何 key=value 给 Go 命令，但可以运行 `go env` 查看所有可用环境变量。
+# Env override: ATHENS_GO_BINARY_ENV_VARS
+# 
+# IMPORTANT note about using the env var to override this config:
+# 使用环境变量覆盖此配置的重要说明：
+#
+# You must use a semi-colon (;) to separate multiple env vars
+# within ATHENS_GO_BINARY_ENV_VARS. For example:
+# 必须使用分号（;）分隔 ATHENS_GO_BINARY_ENV_VARS 中的多个环境变量。例如：
+# ATHENS_GO_BINARY_ENV_VARS='GOPROXY=proxy.golang.org,direct; GOPRIVATE=github.com/gomods/*'
+# The semi-colon is here used instead of the comma (,) because the comma is a valid value to 
+# separate arguments in certain go env vars such as GOPROXY and GOPRIVATE
+# 此处使用分号而非逗号（,），因为逗号在某些 Go 环境变量（如 GOPROXY 和 GOPRIVATE）中是有效的分隔符
+#
+# NOTE that if you use the env var, then whatever you have in this config file will be overridden 
+# and NOT appended/merged.
+# 注意：如果使用环境变量，配置文件中的值将被完全覆盖而非追加/合并。
+# In other words, if the config file value is 
+# 换句话说，如果配置文件中的值为
+# GoBinaryEnvVars = ["GOPROXY=direct"]
+# And you pass the following env var: 
+# 并且你传递了以下环境变量：
+# ATHENS_GO_BINARY_ENV_VARS='GODEBUG=true'
+# Then the final value that the Go binary will receive is ["GODEBUG=true"] and NOT ["GOPROXY=direct", "GODEBUG=true"]
+# 那么 Go 二进制文件最终接收到的值是 ["GODEBUG=true"] 而非 ["GOPROXY=direct", "GODEBUG=true"]
+# Therefore, whether you use the config file or the env var, make sure you have all the values you need there.
+# 因此，无论使用配置文件还是环境变量，请确保包含所有需要的值。
+GoBinaryEnvVars = ["GOPROXY=direct"]
+
+# GoGetWorkers specifies how many times you can concurrently
+# go mod download, this is so that low performance instances
+# can manage go get more sanely and not run out of disk or memory.
+# GoGetWorkers 指定可以并发执行 go mod download 的次数，
+# 使低性能实例能更合理地管理 go get，避免磁盘或内存耗尽。
+# One way to think about is: the number of GoGetWorkers corresponds
+# directly to how many parallel "git clones" your underlying machine can handle.
+# 可以这样理解：GoGetWorkers 的数量直接对应你的机器能处理多少个并行 "git clone"。
+# Env override: ATHENS_GOGET_WORKERS
+GoGetWorkers = 10
+
+# GoGetDir specifies the temporary directory that Athens
+# will use to fetch modules from VCS prior to persisting them to a storage backend.
+# GoGetDir 指定 Athens 从 VCS 获取模块并持久化到存储后端之前使用的临时目录。
+# This is useful if you are in a Kubernetes environment where a specific path
+# is volumed into a directory that has larger disk resources.
+# 在 Kubernetes 环境中，可以将特定路径挂载到具有更大磁盘资源的目录，此时该配置很有用。
+# If the value is empty, Athens will use the default OS temporary directory.
+# 如果值为空，Athens 将使用操作系统默认的临时目录。
+# Env override: ATHENS_GOGET_DIR
+GoGetDir = ""
+
+# ProtocolWorkers specifies how many concurrent
+# requests can you handle at a time for all download protocol paths.
+# ProtocolWorkers 指定所有下载协议路径可以同时处理的并发请求数。
+# This is different from GoGetWorkers in that you can potentially serve
+# 30 requests to the Download Protocol but only 5
+# at a time can stash a module from Upstream to Storage.
+# 这与 GoGetWorkers 不同：你可能同时服务 30 个下载协议请求，但只有 5 个可以从上游存储模块。
+# Env override: ATHENS_PROTOCOL_WORKERS
+ProtocolWorkers = 30
+
+# LogLevel returns the system's exposure to internal logs. Defaults to debug.
+# LogLevel 设置系统的内部日志级别。默认值为 debug。
+# Supports all logrus log levels (https://github.com/Sirupsen/logrus#level-logging)
+# 支持所有 logrus 日志级别
+# Env override: ATHENS_LOG_LEVEL
+LogLevel = "debug"
+
+# LogFormat determines the format that logs are output in. Defaults to json.
+# LogFormat 确定日志输出格式。默认值为 json。
+# It is only used when CloudRuntime is set to none. Values can be "plain" or "json".
+# 仅在 CloudRuntime 设置为 none 时使用。可选值："plain" 或 "json"。
+# Env override: ATHENS_LOG_FORMAT
+LogFormat = "plain"
+
+# CloudRuntime is the Cloud Provider on which the Proxy/Registry is running.
+# CloudRuntime 指定代理/注册中心运行所在的云提供商。
+# Currently available options are "GCP", or "none". Defaults to "none"
+# 当前可用选项："GCP" 或 "none"。默认值为 "none"
+# Env override: ATHENS_CLOUD_RUNTIME
+CloudRuntime = "none"
+
+# EnablePprof specifies if the pprof endpoints should be exposed.
+# EnablePprof 指定是否暴露 pprof 端点。
+# Note that this option is not meant to be activated forever on a server
+# and should be desactivated once not needed.
+# 注意：此选项不应在服务器上永久启用，不需要时应关闭。
+EnablePprof = false
+
+# PprofPort specifies the port on which pprof will be exposed if activated.
+# PprofPort 指定 pprof 启用时监听的端口。
+PprofPort = ":3001"
+
+# The filename for the include exclude filter.
+# 包含/排除过滤器的文件名。
+# Env override: ATHENS_FILTER_FILE
+#
+# To point Athens to an upstream proxy to fetch modules,
+# set GlobalEndpoint to "https://<url_to_upstream>"
+# 要让 Athens 指向上游代理获取模块，请将 GlobalEndpoint 设置为 "https://<上游地址>"
+# and also ensure that FilterFile is set to a fully qualified file name
+# that contains the letter `D` (for "Direct Access") in the first line.
+# 并确保 FilterFile 设置为一个完整文件路径，该文件第一行包含字母 `D`（表示"直接访问"）。
+FilterFile = ""
+
+# The filename for the robots.txt.
+# robots.txt 文件的文件名。
+# ENV override: ATHENS_ROBOTS_FILE
+#
+# To provide /robots.txt for net crawler.
+# 为网络爬虫提供 /robots.txt。
+# Default disallow all crawler.
+# 默认禁止所有爬虫。
+# Content details to see https://support.google.com/webmasters/answer/6062608
+# 内容详情参见 https://support.google.com/webmasters/answer/6062608
+RobotsFile = "robots.txt"
+
+# Timeout is the timeout for external network calls in seconds
+# Timeout 是外部网络调用的超时时间（秒）
+# This value is used as the default for storage backends if they don't specify timeouts
+# 如果存储后端未指定超时时间，将使用此值作为默认值
+# Defaults to 300
+# 默认值为 300
+# Env override: ATHENS_TIMEOUT
+Timeout = 30000
+
+# StorageType sets the type of storage backend the proxy will use.
+# StorageType 设置代理使用的存储后端类型。
+# Possible values are memory, disk, mongo, gcp, minio, s3, azureblob, external
+# 可选值：memory、disk、mongo、gcp、minio、s3、azureblob、external
+# Defaults to memory
+# 默认值为 memory
+# Env override: ATHENS_STORAGE_TYPE
+StorageType = "mongo"
+
+# Certificate and key to make athens serve using https instead of plain text http.
+# 证书和密钥，使 Athens 使用 HTTPS 而非纯文本 HTTP 提供服务。
+# Set both to enable.
+# 两者都设置后启用。
+# Env override: ATHENS_TLSCERT_FILE, ATHENS_TLSKEY_FILE
+#TLSCertFile = "server.cer"
+#TLSKeyFile = "server.key"
+
+# Port sets the port the proxy listens on
+# Port 设置代理监听的端口
+# Env override: ATHENS_PORT or PORT
+# The PORT must be a number or a number prefixed by ":"
+# 端口必须是数字或以":"为前缀的数字
+Port = ":3000"
+
+# UnixSocket sets a Unix domain socket path that the proxy listens on.
+# UnixSocket 设置代理监听的 Unix 域套接字路径。
+# This option, when specified, takes precedence over TCP port configuration.
+# 指定后，此选项优先于 TCP 端口配置。
+# Defaults to empty (i.e. listen on a TCP port only)
+# 默认值为空（即仅监听 TCP 端口）
+# Env override: ATHENS_UNIX_SOCKET
+UnixSocket = ""
+
+# The endpoint for a package registry in case of a proxy cache miss
+# 代理缓存未命中时的包注册中心端点
+# NOTE: Currently no registries have been implemented
+# 注意：目前尚未实现任何注册中心
+# Env override: ATHENS_GLOBAL_ENDPOINT
+#
+# To point Athens to an upstream proxy to fetch modules,
+# set GlobalEndpoint to "https://<url_to_upstream>"
+# 要让 Athens 指向上游代理获取模块，请将 GlobalEndpoint 设置为 "https://<上游地址>"
+# and also ensure that FilterFile is set to a fully qualified file name
+# that contains the letter `D` (for "Direct Access") in the first line.
+# 并确保 FilterFile 设置为完整文件路径，该文件第一行包含字母 `D`（表示"直接访问"）。
+GlobalEndpoint = "http://localhost:3001"
+
+# BASIC AUTH OPTIONS
+# 基本认证选项
+# ==================
+# PLASE NOTE THAT THIS IS A BAD HACK AROUND
+# THE FACT THAT GO DOES NOT SUPPORT PROPER AUTHENTICATION
+# YET! YOUR BASIC AUTH CREDENTIALS CAN EASILY LEAK
+# IN ATHENS LOGS AS WELL AS GO COMMAND LOGS.
+# THIS WILL BE ADDRESSED IN 1.13.
+# SEE https://github.com/golang/go/issues/30610
+# 请注意这是一个临时方案，因为 Go 尚不支持正式的认证机制！
+# 你的基本认证凭据可能会在 Athens 日志和 Go 命令日志中泄露。
+
+# Username for basic auth
+# 基本认证用户名
+# Env override: BASIC_AUTH_USER
+BasicAuthUser = ""
+
+# Password for basic auth
+# 基本认证密码
+# Env override: BASIC_AUTH_PASS
+BasicAuthPass = ""
+
+# A path on disk to a Go HTML template to be used on the homepage
+# 磁盘上用于首页的 Go HTML 模板路径
+# Env override: ATHENS_HOME_TEMPLATE_PATH
+HomeTemplatePath = "/var/lib/athens/home.html"
+
+# Set to true to force an SSL redirect
+# 设置为 true 以强制 SSL 重定向
+# Env override: PROXY_FORCE_SSL
+ForceSSL = false
+
+# ValidatorHook specifies the endpoint to validate modules against
+# ValidatorHook 指定用于验证模块的端点
+# Not used if left blank or not specified
+# 留空或未指定时不使用
+# Env override: ATHENS_PROXY_VALIDATOR
+ValidatorHook = ""
+
+# PathPrefix specifies whether the Proxy
+# should have a basepath. Certain proxies and services
+# are distinguished based on subdomain, while others are based
+# on path prefixes.
+# PathPrefix 指定代理是否应有基础路径。某些代理和服务通过子域名区分，
+# 而其他的则通过路径前缀区分。
+# Env override: ATHENS_PATH_PREFIX
+PathPrefix = ""
+
+# NETRCPath tells you where the .netrc path initially resides.
+# This is so that you can mount the .netrc file to a secret location
+# in the fs system and then move it ~/.netrc. In certain deployments
+# like Kubernetes, we can't mount directly to ~ because it would then
+# clean out whatever is already there as part of the image (such as
+# .cache directory in the Go image).
+# NETRCPath 指定 .netrc 文件的初始位置。
+# 这样你可以将 .netrc 文件挂载到文件系统的隐秘位置，然后移动到 ~/.netrc。
+# 在 Kubernetes 等部署中，不能直接挂载到 ~，否则会清除镜像中已有的内容（如 Go 镜像中的 .cache 目录）。
+# Env override: ATHENS_NETRC_PATH
+NETRCPath = ""
+
+# GithubToken can be used instead of a NETRCPath to authenticate
+# the proxy to your own private repos on github. This makes it
+# easier for users and for platforms like GAE to only be provided
+# a Github token instead of a .netrc file. Internally, the proxy
+# just create a .netrc file for you.
+# GithubToken 可以替代 NETRCPath 用于向 GitHub 上的私有仓库进行认证。
+# 这使得用户和 GAE 等平台只需提供 GitHub Token 而无需 .netrc 文件。
+# 内部实现中，代理会自动为你创建 .netrc 文件。
+# Env override: ATHENS_GITHUB_TOKEN
+GithubToken = ""
+
+# HGRCPath tells you where the .hgrc path initially resides.
+# This is so that you can mount the .hgrc file to a secret location
+# in the fs system and then move it ~/.hgrc. In certain deployments
+# like Kubernetes, we can't mount directly to ~ because it would then
+# clean out whatever is already there as part of the image (such as
+# .cache directory in the Go image).
+# HGRCPath 指定 .hgrc 文件的初始位置。
+# 这样你可以将 .hgrc 文件挂载到文件系统的隐秘位置，然后移动到 ~/.hgrc。
+# 在 Kubernetes 等部署中，不能直接挂载到 ~，否则会清除镜像中已有的内容。
+# Env override: ATHENS_HGRC_PATH
+HGRCPath = ""
+
+# Tracing is not a requirement for Athens. If the infrastructure is not set up,
+# Athens will keep on running and traces won't be exported.
+# 链路追踪不是 Athens 的必需项。如果基础设施未配置，Athens 将继续运行，追踪数据不会被导出。
+# TraceExporter is the service to which the data collected by OpenCensus can be exported to.
+# TraceExporter 是 OpenCensus 采集的数据可以导出到的服务。
+# Possible values are: jaeger, datadog, and stackdriver.
+# 可选值：jaeger、datadog 和 stackdriver。
+# Env override: ATHENS_TRACE_EXPORTER
+TraceExporter = "jaeger"
+
+# TraceExporterURL is the URL to which Athens populates distributed tracing
+# information such as Jaeger. In Stackdriver, use this as the GCP ProjectID.
+# TraceExporterURL 是 Athens 发送分布式追踪信息的 URL（如 Jaeger）。在 Stackdriver 中，用作 GCP 项目 ID。
+# Env override: ATHENS_TRACE_EXPORTER_URL
+TraceExporterURL = "http://localhost:14268"
+
+# Stats is not a requirement for Athens. If the value is not set,
+# Athens will keep on running and stats won't be collected.
+# 统计信息不是 Athens 的必需项。如果未设置，Athens 将继续运行，不会收集统计数据。
+# Possible values are: prometheus.
+# 可选值：prometheus。
+# Env override: ATHENS_STATS_EXPORTER
+StatsExporter = "prometheus"
+
+# SumDBs specifies a list of fully qualified URLs that Athens will proxy
+# so that the go command can use as a checksum verifier.
+# SumDBs 指定 Athens 代理的完整 URL 列表，供 go 命令用作校验和验证器。
+# See NoSumDB for enforcing the go command to use
+# GONOSUMDB.
+# 参见 NoSumDB 以强制 go 命令使用 GONOSUMDB。
+# Env override: ATHENS_SUM_DBS
+SumDBs = ["https://sum.golang.org"]
+
+# NoSumPatterns specifies a list of patterns that will make the
+# Sum DB proxy return a 403 if any of those patterns match.
+# NoSumPatterns 指定模式列表，当任何模式匹配时，Sum DB 代理将返回 403。
+# This will enforce the client to run GONOSUMDB
+# 这将强制客户端使用 GONOSUMDB
+# Example pattern: NoSumPatterns = ["github.com/mycompany/*"]
+# 示例模式：NoSumPatterns = ["github.com/mycompany/*"]
+# Env override: ATHENS_GONOSUM_PATTERNS
+NoSumPatterns = []
+
+# DownloadMode defines how Athens behaves when a module@version
+# is not found in storage. There are 4 options:
+# DownloadMode 定义当存储中找不到 module@version 时 Athens 的行为。有以下选项：
+# 1. "sync" (default): download the module synchronously and
+# return the results to the client.
+# 1. "sync"（默认）：同步下载模块并将结果返回给客户端。
+# 2. "async": return 404, but asynchronously store the module
+# in the storage backend.
+# 2. "async"：返回 404，但异步将模块存储到存储后端。
+# 3. "redirect": return a 301 redirect status to the client
+# with the base URL as the DownloadRedirectURL from below.
+# 3. "redirect"：向客户端返回 301 重定向，基础 URL 为下方的 DownloadRedirectURL。
+# 4. "async_redirect": same as option number 3 but it will
+# asynchronously store the module to the backend.
+# 4. "async_redirect"：与选项 3 相同，但会异步存储模块到后端。
+# 5. "none": return 404 if a module is not found and do nothing.
+# 5. "none"：如果找不到模块，返回 404 且不做任何操作。
+# 6. "file:<path>": will point to an HCL file that specifies
+# any of the 5 options above based on different import paths.
+# 6. "file:<路径>"：指向一个 HCL 文件，根据不同的导入路径指定上述 5 个选项之一。
+# 7. "custom:<base64-encoded-hcl>" is the same as option 6
+# but the file is fully encoded in the option. This is
+# useful for using an environment variable in serverless
+# deployments.
+# 7. "custom:<base64编码的HCL>"：与选项 6 相同，但文件内容完全编码在选项中。适用于无服务器部署中使用环境变量。
+# Env override: ATHENS_DOWNLOAD_MODE
+DownloadMode = "async_redirect"
+
+# NetworkMode configures how Athens will return the results
+# of the /list endpoint as it can be assembled from both its own
+# storage and the upstream VCS.
+# NetworkMode 配置 Athens 如何返回 /list 端点的结果，
+# 因为它可以从自身存储和上游 VCS 两者组合。
+# 
+# Note, that for better error messaging, this would also affect how other
+# endpoints behave.
+# 注意：为了更好的错误提示，这也会影响其他端点的行为。
+# 
+# Modes:
+# 模式：
+# 1. strict: merge VCS versions with storage versions, but fail if either of them fails.
+# 1. strict：合并 VCS 版本和存储版本，但任一失败则整体失败。
+# 2. offline: only get storage versions, never reach out to VCS.
+# 2. offline：仅获取存储版本，不访问 VCS。
+# 3. fallback: only return storage versions, if VCS fails. Note this means that you may
+# see inconsistent results since fallback mode does a best effort of giving you what's
+# available at the time of requesting versions.
+# 3. fallback：如果 VCS 失败，仅返回存储版本。注意这可能导致结果不一致，因为 fallback 模式会尽力提供请求时可用的版本。
+NetworkMode = "strict"
+
+# DownloadURL is the URL that will be used if
+# DownloadMode is set to "redirect"
+# DownloadURL 是当 DownloadMode 设置为 "redirect" 时使用的 URL
+# Env override: ATHENS_DOWNLOAD_URL
+DownloadURL = ""
+
+# SingleFlightType determines what mechanism Athens uses
+# to manage concurrency flowing into the Athens Backend.
+# SingleFlightType 决定 Athens 使用何种机制管理流入后端的并发请求。
+# This is important for the following scenario: if two concurrent requests
+# were made to Athens that wanted to store the same module at the same time,
+# we want to make sure only the first request gets to store the module,
+# and the second request will wait for the first one to finish so that
+# it doesn't override the storage.
+# 这对以下场景很重要：如果两个并发请求同时要存储相同的模块，
+# 我们要确保只有第一个请求执行存储，第二个请求等待第一个完成，避免覆盖存储。
+
+# Options are ["memory", "etcd", "redis", "redis-sentinel", "gcp", "azureblob"]
+# 可选值：["memory", "etcd", "redis", "redis-sentinel", "gcp", "azureblob"]
+
+# The default option is "memory" which means that only one instance of Athens
+# should be used.
+# 默认选项为 "memory"，表示只能使用一个 Athens 实例。
+# The "gcp" single flight will assume that you have a "gcp" StorageType
+# and therefore it will use its strong-consistency features to ensure
+# that only one module is ever written even when concurrent saves happen
+# at the same time.
+# "gcp" 单次执行假定你使用 "gcp" 存储类型，利用其强一致性特性确保并发保存时只写入一个模块。
+# The "azureblob" single flight will assume that you have a "azureblob" StorageType
+# and therefore it will use its strong-consistency features to ensure
+# that only one module is ever written even when concurrent saves happen
+# at the same time.
+# "azureblob" 单次执行假定你使用 "azureblob" 存储类型，利用其强一致性特性确保并发保存时只写入一个模块。
+# The "redis" single flight will use a single redis instance as a locking mechanism
+# for updating the underlying storage
+# "redis" 单次执行使用单个 Redis 实例作为更新底层存储的锁机制。
+# The "redis-sentinel" single flight works similarly to "redis" but obtains a redis connection
+# via a redis-sentinel
+# "redis-sentinel" 单次执行与 "redis" 类似，但通过 Redis Sentinel 获取 Redis 连接。
+# Env override: ATHENS_SINGLE_FLIGHT_TYPE
+SingleFlightType = "memory"
+
+# IndexType sets the type of an index backend Athens will use.
+# IndexType 设置 Athens 使用的索引后端类型。
+# Possible values are none, memory, mysql, postgres
+# 可选值：none、memory、mysql、postgres
+# Defaults to none
+# 默认值为 none
+# Env override: ATHENS_INDEX_TYPE
+IndexType = "none"
+
+# ShutdownTimeout sets the timeout (in seconds) for open connections when shutting down
+# (via SIGINT or SIGTERM). Connections still open after the timeout will be dropped.
+# ShutdownTimeout 设置关闭时（通过 SIGINT 或 SIGTERM）等待打开连接的超时时间（秒）。
+# 超时后仍未关闭的连接将被强制断开。
+# Defaults to 60
+# 默认值为 60
+# Env override: ATHENS_SHUTDOWN_TIMEOUT
+ShutdownTimeout = 60
+
+[SingleFlight]
+    [SingleFlight.Etcd]
+        # Endpoints are comma separated URLs that determine all distributed etcd servers.
+        # Endpoints 是以逗号分隔的 URL，定义所有分布式 etcd 服务器。
+        # It defaults to what we have in our docker-compose file. It is by default ignored
+        # as the SingleFlightType field above determines whether Etcd is used or not.
+        # 默认值为 docker-compose 文件中的配置。默认被忽略，由上方的 SingleFlightType 决定是否使用 Etcd。
+        # Env override: ATHENS_ETCD_ENDPOINTS
+        Endpoints = "localhost:2379,localhost:22379,localhost:32379"
+    [SingleFlight.Redis]
+        # Endpoint is the redis endpoint for a SingleFlight lock. Should be either a host:port
+        # pair or redis url such as:
+        # Endpoint 是用于 SingleFlight 锁的 Redis 端点。应为 host:port 格式或 Redis URL，如：
+        #    redis[s]://user:password@127.0.0.1:6379/0?protocol=3
+        # TODO(marwan): enable multiple endpoints for redis clusters.
+        # TODO(marwan): 启用 Redis 集群的多端点支持。
+        # Env override: ATHENS_REDIS_ENDPOINT
+        Endpoint = "127.0.0.1:6379"
+        # Password is the password for a redis SingleFlight lock.
+        # Password 是 Redis SingleFlight 锁的密码。
+        # Env override: ATHENS_REDIS_PASSWORD
+        Password = ""
+
+        [SingleFlight.Redis.LockConfig]
+            # TTL for the lock in seconds. Defaults to 900 seconds (15 minutes).
+            # 锁的 TTL（秒）。默认值为 900 秒（15 分钟）。
+            # Env override: ATHENS_REDIS_LOCK_TTL
+            TTL = 900
+            # Timeout for acquiring the lock in seconds. Defaults to 15 seconds.
+            # 获取锁的超时时间（秒）。默认值为 15 秒。
+            # Env override: ATHENS_REDIS_LOCK_TIMEOUT
+            Timeout = 15
+            # Max retries while acquiring the lock. Defaults to 10.
+            # 获取锁的最大重试次数。默认值为 10。
+            # Env override: ATHENS_REDIS_LOCK_MAX_RETRIES
+            MaxRetries = 10
+
+    [SingleFlight.RedisSentinel]
+        # Endpoints is the redis sentinel endpoints to discover a redis 
+        # master for a SingleFlight lock.
+        # Endpoints 是用于发现 SingleFlight 锁的 Redis 主节点的 Redis Sentinel 端点。
+        # Env override: ATHENS_REDIS_SENTINEL_ENDPOINTS
+        Endpoints = ["127.0.0.1:26379"]
+        # MasterName is the redis sentinel master name to use to discover
+        # the master for a SingleFlight lock
+        # MasterName 是用于发现 SingleFlight 锁主节点的 Redis Sentinel 主节点名称。
+        # Env override: ATHENS_REDIS_SENTINEL_MASTER_NAME
+        MasterName = "redis-1"
+        # SentinelPassword is an optional password for authenticating with
+        # redis sentinel
+        # SentinelPassword 是用于 Redis Sentinel 认证的可选密码。
+        # Env override: ATHENS_REDIS_SENTINEL_PASSWORD
+        SentinelPassword = "sekret"
+
+        # The Redis master authorization parameters
+        # Redis 主节点认证参数
+        # Env override: ATHENS_REDIS_USERNAME
+        RedisUsername = ""
+        # Env override: ATHENS_REDIS_PASSWORD
+        RedisPassword = ""
+
+        [SingleFlight.RedisSentinel.LockConfig]
+            # TTL for the lock in seconds. Defaults to 900 seconds (15 minutes).
+            # 锁的 TTL（秒）。默认值为 900 秒（15 分钟）。
+            # Env override: ATHENS_REDIS_LOCK_TTL
+            TTL = 900
+            # Timeout for acquiring the lock in seconds. Defaults to 15 seconds.
+            # 获取锁的超时时间（秒）。默认值为 15 秒。
+            # Env override: ATHENS_REDIS_LOCK_TIMEOUT
+            Timeout = 15
+            # Max retries while acquiring the lock. Defaults to 10.
+            # 获取锁的最大重试次数。默认值为 10。
+            # Env override: ATHENS_REDIS_LOCK_MAX_RETRIES
+            MaxRetries = 10
+    [SingleFlight.GCP]
+        # Threshold for how long to wait in seconds for an in-progress GCP upload to
+        # be considered to have failed to unlock.
+        # 等待进行中的 GCP 上传被视为解锁失败的阈值时间（秒）。
+        StaleThreshold = 120
+[Storage]
+    # Only storage backends that are specified in Proxy.StorageType are required here
+    # 此处只需要在 Proxy.StorageType 中指定的存储后端配置
+    [Storage.CDN]
+        # Endpoint for CDN storage
+        # CDN 存储端点
+        # Env override: CDN_ENDPOINT
+        Endpoint = "cdn.example.com"
+
+    [Storage.Disk]
+        # RootPath is the Athens Disk Root folder
+        # RootPath 是 Athens 磁盘存储的根目录
+        # Env override: ATHENS_DISK_STORAGE_ROOT
+        RootPath = "/path/on/disk"
+
+    [Storage.GCP]
+        # Required IAM Roles (https://cloud.google.com/storage/docs/access-control/iam-roles):
+        # 所需的 IAM 角色：
+        # - roles/storage.objectCreator
+        # - roles/storage.objectViewer
+        # - roles/storage.legacyBucketReader
+
+        # ProjectID to use for GCP Storage
+        # 用于 GCP 存储的项目 ID
+        # Env override: GOOGLE_CLOUD_PROJECT
+        ProjectID = "MY_GCP_PROJECT_ID"
+
+        # Bucket to use for GCP Storage
+        # 用于 GCP 存储的存储桶
+        # Env override: ATHENS_STORAGE_GCP_BUCKET
+        Bucket = "MY_GCP_BUCKET"
+
+        # JSONKey is a base64 encoded service account 
+        # key that allows Athens to be run outside of GCP
+        # but still be able to access GCS. This is not needed
+        # when relying on default GCP authentication with 
+        # GOOGLE_APPLICATION_CREDENTIALS variable set up. 
+        # JSONKey 是 base64 编码的服务账号密钥，允许 Athens 在 GCP 外部运行但仍能访问 GCS。
+        # 使用 GOOGLE_APPLICATION_CREDENTIALS 变量的默认 GCP 认证时不需要此项。
+        # See https://cloud.google.com/docs/authentication/getting-started.
+        #
+        # Env override: ATHENS_STORAGE_GCP_JSON_KEY
+        JSONKey = ""
+
+    [Storage.Minio]
+        # Endpoint for Minio storage
+        # Minio 存储端点
+        # Env override: ATHENS_MINIO_ENDPOINT
+        Endpoint = "127.0.0.1:9001"
+
+        # Access Key for Minio storage
+        # Minio 存储访问密钥
+        # Env override: ATHENS_MINIO_ACCESS_KEY_ID
+        Key = "minio"
+
+        # Secret Key for Minio storage
+        # Minio 存储秘密密钥
+        # Env override: ATHENS_MINIO_SECRET_ACCESS_KEY
+        Secret = "minio123"
+
+        # Enable SSL for Minio connections
+        # 启用 Minio 连接的 SSL
+        # Defaults to true
+        # 默认值为 true
+        # Env override: ATHENS_MINIO_USE_SSL
+        EnableSSL = false
+
+        # Minio Bucket to use for storage
+        # 用于存储的 Minio 存储桶
+        # Defaults to gomods
+        # 默认值为 gomods
+        # Env override: ATHENS_MINIO_BUCKET_NAME
+        Bucket = "gomods"
+
+        # Region for Minio storage
+        # Minio 存储区域
+        # Env override: ATHENS_MINIO_REGION
+        Region = ""
+
+    [Storage.Mongo]
+        # Full connection string for mongo storage
+        # MongoDB 存储的完整连接字符串
+        # Env override: ATHENS_MONGO_STORAGE_URL
+        URL = "mongodb://athens:181205@127.0.0.1:27017/?authSource=athens"
+
+        # Sets default database name for mongo storage if not set by URL
+        # 如果 URL 中未设置，则为 MongoDB 存储设置默认数据库名称
+        # Env override: ATHENS_MONGO_DEFAULT_DATABASE
+        DefaultDBName = "athens"
+
+        # Path to certificate to use for the mongo connection
+        # 用于 MongoDB 连接的证书路径
+        # Env override: ATHENS_MONGO_CERT_PATH
+        CertPath = ""
+
+        # Allows for insecure SSL / http connections to mongo storage
+        # Should be used for testing or development only
+        # 允许不安全的 SSL/HTTP 连接到 MongoDB 存储
+        # 仅用于测试或开发环境
+        # Env override: ATHENS_MONGO_INSECURE
+        Insecure = false
+
+    [Storage.S3]
+        ### The authentication model is as below for S3 in the following order
+        ### S3 的认证模型按以下顺序进行
+        ### If AWS_CREDENTIALS_ENDPOINT is specified and it returns valid results, then it is used
+        ### 如果指定了 AWS_CREDENTIALS_ENDPOINT 且返回有效结果，则使用它
+        ### If config variables are specified and they are valid, then they return valid results, then it is used
+        ### 如果配置变量有效，则使用配置变量
+        ### Otherwise, it will default to default configurations which is as follows
+        ### 否则，将使用以下默认配置
+        # attempt to find credentials in the environment, in the shared
+        # configuration (~/.aws/credentials) and from ec2 instance role
+        # credentials. See
+        # 尝试从环境变量、共享配置（~/.aws/credentials）和 EC2 实例角色凭据中查找凭据。参见
+        # https://godoc.org/github.com/aws/aws-sdk-go#hdr-Configuring_Credentials
+        # and
+        # https://godoc.org/github.com/aws/aws-sdk-go/aws/session#hdr-Environment_Variables
+        # for environment variables that will affect the aws configuration.
+        # 了解影响 AWS 配置的环境变量。
+        # Setting UseDefaultConfiguration would only use default configuration. It will be deprecated in future releases
+        # and is recommended not to use it.
+        # 设置 UseDefaultConfiguration 将仅使用默认配置。该选项将在未来版本中弃用，不建议使用。
+
+        # Region for S3 storage
+        # S3 存储区域
+        # Env override: AWS_REGION
+        Region = "MY_AWS_REGION"
+
+        # Access Key for S3 storage
+        # S3 存储访问密钥
+        # Env override: AWS_ACCESS_KEY_ID
+        Key = "MY_AWS_ACCESS_KEY_ID"
+
+        # Secret Key for S3 storage
+        # S3 存储秘密密钥
+        # Env override: AWS_SECRET_ACCESS_KEY
+        Secret = "MY_AWS_SECRET_ACCESS_KEY"
+
+        # Session Token for S3 storage
+        # S3 存储会话令牌
+        # Env override: AWS_SESSION_TOKEN
+        Token = ""
+
+        # S3 Bucket to use for storage
+        # 用于存储的 S3 存储桶
+        # Env override: ATHENS_S3_BUCKET_NAME
+        Bucket = "MY_S3_BUCKET_NAME"
+
+        # If true then path style url for s3 endpoint will be used
+        # 如果为 true，则使用路径风格的 S3 端点 URL
+        # Env override: AWS_FORCE_PATH_STYLE
+        ForcePathStyle = false
+
+        # If true then the default aws configuration will be used. This will
+        # attempt to find credentials in the environment, in the shared
+        # configuration (~/.aws/credentials) and from ec2 instance role
+        # credentials. See
+        # 如果为 true，则使用默认 AWS 配置。将尝试从环境变量、共享配置和 EC2 实例角色凭据中查找凭据。参见
+        # https://godoc.org/github.com/aws/aws-sdk-go#hdr-Configuring_Credentials
+        # and
+        # https://godoc.org/github.com/aws/aws-sdk-go/aws/session#hdr-Environment_Variables
+        # for environment variables that will affect the aws configuration.
+        # 了解影响 AWS 配置的环境变量。
+        UseDefaultConfiguration = false
+
+        # https://docs.aws.amazon.com/sdk-for-go/api/aws/credentials/endpointcreds/
+        # AWS 端点凭据文档
+        CredentialsEndpoint = ""
+
+        # conainer relative url (used by fargate) /v2/....
+        # 容器相对 URL（Fargate 使用）/v2/....
+        # If this is present, it will concatenate to CredentialsEndpoint
+        # 如果存在，将拼接到 CredentialsEndpoint
+        # If you are planning to use AWS Fargate, please use http://169.254.170.2 for CredentialsEndpoint
+        # 如果计划使用 AWS Fargate，请将 CredentialsEndpoint 设为 http://169.254.170.2
+        # Ref: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-metadata-endpoint-v2.html
+        AwsContainerCredentialsRelativeURI = ""
+
+        # An optional endpoint URL (hostname only or fully qualified URI)
+        # that overrides the default generated endpoint for S3 storage client.
+        # 可选的端点 URL（仅主机名或完整 URI），覆盖 S3 存储客户端的默认生成端点。
+        #
+        # You must still provide a `Region` value when specifying an endpoint.
+        # 指定端点时仍须提供 `Region` 值。
+        # Env override: AWS_ENDPOINT
+        Endpoint = ""
+
+   [Storage.AzureBlob]
+        # Storage Account name for Azure Blob
+        # Azure Blob 存储账户名称
+        # Env override: ATHENS_AZURE_ACCOUNT_NAME
+        AccountName = "MY_AZURE_BLOB_ACCOUNT_NAME"
+
+        # Account Key to use with the storage account
+        # 与存储账户配合使用的账户密钥
+        # Env override: ATHENS_AZURE_ACCOUNT_KEY
+        AccountKey = ""
+
+        # Managed Identity Resource Id to use with the storage account
+        # 与存储账户配合使用的托管标识资源 ID
+        # Env override: ATHENS_AZURE_MANAGED_IDENTITY_RESOURCE_ID
+        ManagedIdentityResourceId = ""
+
+        # Storage Resource to use with the storage account
+        # 与存储账户配合使用的存储资源
+        # Env override: ATHENS_AZURE_CREDENTIAL_SCOPE
+        CredentialScope = ""
+
+        # Name of container in the blob storage
+        # Blob 存储中的容器名称
+        # Env override: ATHENS_AZURE_CONTAINER_NAME
+        ContainerName = "MY_AZURE_BLOB_CONTAINER_NAME"
+
+   [Storage.External]
+        # URL is the external storage URL that Athens 
+        # will use to interact with the backend storage layer.
+        # URL 是 Athens 与后端存储层交互时使用的外部存储 URL。
+        # See https://docs.gomods.io/configuration/storage for implementation 
+        # details.
+        # 实现详情参见 https://docs.gomods.io/configuration/storage
+        # Env override: ATHENS_EXTERNAL_STORAGE_URL
+        URL = ""
+
+[Index]
+    [Index.MySQL]
+        # MySQL protocol
+        # MySQL 协议
+        # Env override: ATHENS_INDEX_MYSQL_PROTOCOL
+        Protocol = "tcp"
+
+        # MySQL host
+        # MySQL 主机地址
+        # Env override: ATHENS_INDEX_MYSQL_HOST
+        Host = "localhost"
+
+        # MySQL port
+        # MySQL 端口
+        # Env override: ATHENS_INDEX_MYSQL_PORT
+        Port = 3306
+
+        # MySQL user name
+        # MySQL 用户名
+        # Env override: ATHENS_INDEX_MYSQL_USER
+        User = "root"
+
+        # MySQL password
+        # MySQL 密码
+        # Env override: ATHENS_INDEX_MYSQL_PASSWORD
+        Password = ""
+
+        # MySQL database
+        # MySQL 数据库名
+        # Env override: ATHENS_INDEX_MYSQL_DATABASE
+        Database = "athens"
+
+        # MySQL query parameters
+        # MySQL 查询参数
+        # Environment overrides must be in the following format:
+        # 环境变量覆盖必须使用以下格式：
+        # ATHENS_INDEX_MYSQL_PARAMS="parseTime:true,timeout=90s"
+        # Env override: ATHENS_INDEX_MYSQL_PARAMS
+        [Index.MySQL.Params]
+            parseTime = "true"
+            timeout = "30s"
+    [Index.Postgres]
+        # Postgres host
+        # Postgres 主机地址
+        # Env override: ATHENS_INDEX_POSTGRES_HOST
+        Host = "localhost"
+
+        # Postgres port
+        # Postgres 端口
+        # Env override: ATHENS_INDEX_POSTGRES_PORT
+        Port = 5432
+
+        # Postgres user name
+        # Postgres 用户名
+        # Env override: ATHENS_INDEX_POSTGRES_USER
+        User = "postgres"
+
+        # Postgres password
+        # Postgres 密码
+        # Env override: ATHENS_INDEX_POSTGRES_PASSWORD
+        Password = ""
+
+        # Postgres database
+        # Postgres 数据库名
+        # Env override: ATHENS_INDEX_POSTGRES_DATABASE
+        Database = "athens"
+
+        # Postgres query parameters
+        # Postgres 查询参数
+        # Environment overrides must be in the following format:
+        # 环境变量覆盖必须使用以下格式：
+        # ATHENS_INDEX_POSTGRES_PARAMS="connect_timeout:30s,sslmode=disable"
+        # Env override: ATHENS_INDEX_POSTGRES_PARAMS
+        [Index.Postgres.Params]
+            connect_timeout = "30s"
+            sslmode = "disable"

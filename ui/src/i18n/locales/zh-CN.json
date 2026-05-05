@@ -1,0 +1,174 @@
+{
+  "common": {
+    "refresh": "刷新",
+    "search": "搜索",
+    "loading": "加载中...",
+    "total": "共 {{total}} 条",
+    "action": "操作",
+    "unknownError": "未知错误",
+    "loadFailed": "加载失败"
+  },
+  "menu": {
+    "home": "首页",
+    "catalog": "模块目录",
+    "import": "导入依赖",
+    "proxyDownload": "代理下载",
+    "system": "系统信息",
+    "logs": "日志查看",
+    "config": "配置查询"
+  },
+  "home": {
+    "welcome": "欢迎使用 Athens Go 代理",
+    "subtitle": "缓存 Go 模块以实现更快、更可靠的构建",
+    "browseModules": "浏览模块",
+    "stats": {
+      "storageBackends": "存储后端",
+      "downloadModes": "下载模式",
+      "protocolSupport": "协议支持",
+      "openSource": "开源免费"
+    },
+    "features": "功能特性",
+    "featureList": {
+      "fastCaching": {
+        "title": "快速缓存",
+        "desc": "本地缓存 Go 模块，加速后续下载"
+      },
+      "secureStorage": {
+        "title": "安全存储",
+        "desc": "支持 MongoDB、MinIO、S3、Azure Blob 等多种存储后端"
+      },
+      "asyncDownloads": {
+        "title": "异步下载",
+        "desc": "支持多种下载模式的异步模块获取"
+      },
+      "highAvailability": {
+        "title": "高可用",
+        "desc": "支持分布式单次执行和水平扩展"
+      },
+      "protocolSupport": {
+        "title": "完整协议支持",
+        "desc": "完整实现 Go 模块下载协议"
+      },
+      "webDashboard": {
+        "title": "Web 管理界面",
+        "desc": "美观的界面浏览和管理缓存模块"
+      }
+    },
+    "quickStart": "快速开始",
+    "setGoproxy": "1. 设置 GOPROXY：",
+    "useInProject": "2. 在您的项目中使用："
+  },
+  "catalog": {
+    "title": "模块目录",
+    "module": "模块",
+    "version": "版本",
+    "versionCount": "版本数",
+    "actions": "操作",
+    "info": "信息",
+    "mod": "模块",
+    "searchPlaceholder": "搜索模块或版本...",
+    "stats": {
+      "totalModules": "模块总数",
+      "totalVersions": "版本总数"
+    }
+  },
+  "system": {
+    "title": "系统信息",
+    "versionInfo": "版本信息",
+    "runtimeInfo": "运行时信息",
+    "storageBackend": "存储后端",
+    "downloadSettings": "下载配置",
+    "labels": {
+      "version": "版本",
+      "goVersion": "Go 版本",
+      "osArch": "系统架构",
+      "branch": "分支",
+      "revision": "修订版本",
+      "buildTime": "构建时间",
+      "failedToFetch": "获取版本信息失败",
+      "status": "状态",
+      "uptime": "运行时间",
+      "goRoutines": "Go 协程",
+      "memoryUsage": "内存使用",
+      "memoryPercent": "内存占比",
+      "type": "类型",
+      "url": "地址",
+      "database": "数据库",
+      "mode": "下载模式",
+      "networkMode": "网络模式",
+      "workers": "工作进程",
+      "timeout": "超时时间",
+      "cpuUsage": "CPU 使用率",
+      "cpuCores": "CPU 核心",
+      "startStream": "启动实时监控",
+      "stopStream": "停止实时监控"
+    },
+    "status": {
+      "running": "运行中",
+      "connected": "已连接",
+      "calculating": "计算中...",
+      "monitoring": "监控中..."
+    }
+  },
+  "config": {
+    "title": "配置查询",
+    "searchPlaceholder": "搜索配置项...",
+    "categories": {
+      "core": "核心",
+      "workers": "工作进程",
+      "storage": "存储",
+      "download": "下载",
+      "observability": "可观测性",
+      "singleFlight": "单次执行"
+    },
+    "columns": {
+      "category": "分类",
+      "name": "配置项",
+      "value": "当前值",
+      "envVar": "环境变量",
+      "description": "说明"
+    }
+  },
+  "logs": {
+    "title": "日志查看",
+    "refresh": "刷新",
+    "pause": "暂停",
+    "resume": "继续",
+    "noLogs": "暂无日志",
+    "filters": {
+      "all": "全部",
+      "debug": "DEBUG",
+      "info": "INFO",
+      "warn": "WARN",
+      "error": "ERROR"
+    },
+    "lines": {
+      "50": "50 条",
+      "100": "100 条",
+      "200": "200 条",
+      "500": "500 条"
+    }
+  },
+  "import": {
+    "title": "导入依赖",
+    "alertMessage": "上传从目录页面导出的 zip 文件，将模块导入到代理服务存储中。",
+    "alertDesc": "导出格式：dependencies/{module}/{version}/{info|mod|zip}。支持多模块批量导入。",
+    "dragText": "点击或拖拽 zip 文件到此区域上传",
+    "hint": "支持从目录页面导出的 .zip 文件",
+    "failed": "导入失败",
+    "summary": "共 {{total}} 个模块，导入成功 {{ok}} 个，跳过 {{skipped}} 个，失败 {{fail}} 个",
+    "columns": {
+      "status": "状态",
+      "error": "错误"
+    },
+    "status": {
+      "success": "成功",
+      "skipped": "已存在",
+      "failed": "失败"
+    },
+    "howToTitle": "使用说明",
+    "howTo1": "1. 在目录页面选择模块版本，点击导出下载 zip 文件",
+    "howTo2": "2. 在此页面上传 zip 文件",
+    "howTo3": "3. 模块将存储到代理后端，供 go get 使用"
+  }
+}

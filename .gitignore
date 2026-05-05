@@ -1,0 +1,93 @@
+# ========================
+# Go / Athens
+# ========================
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+athens/cmd/proxy/dist
+athens/build/*
+build/
+# Debug/compiled binaries
+athens/cmd/proxy/__debug_bin*
+athens/cmd/proxy/proxy
+athens/cmd/testjaeger/__debug_bin*
+
+# Test binary
+*.test
+
+# Output of go coverage
+*.out
+coverage.txt
+coverage.html
+
+# Go workspace (if used)
+go.work
+
+# ========================
+# UI (Vite + React)
+# ========================
+# Dependencies
+ui/node_modules/
+ui/.pnp
+ui/.pnp.js
+
+# Build outputs
+ui/dist/
+ui/dist-ssr/
+ui/build/
+
+# Logs
+ui/logs/
+ui/*.log
+ui/npm-debug.log*
+ui/yarn-debug.log*
+ui/yarn-error.log*
+ui/pnpm-debug.log*
+ui/lerna-debug.log*
+
+# Local env files
+ui/.env*.local
+ui/*.local
+
+# IDE
+ui/.vscode/*
+!ui/.vscode/extensions.json
+ui/.idea/
+ui/.DS_Store
+ui/*.suo
+ui/*.ntvs*
+ui/*.njsproj
+ui/*.sln
+ui/*.sw?
+
+# ========================
+# OS / Common
+# ========================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ========================
+# IDE / Editor
+# ========================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sublime-*
+
+# ========================
+# AI Tools / Agents
+# ========================
+.qoder/
+.claude/
+*.agent.md
+
+# ========================
+# Docker / Build
+# ========================
+# (Keep Dockerfile and Makefile tracked)

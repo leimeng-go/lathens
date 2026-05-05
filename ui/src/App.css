@@ -1,0 +1,42 @@
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Card hover effect */
+.ant-card {
+  transition: all 0.3s ease;
+}
+
+.ant-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Table row hover */
+.ant-table-row:hover {
+  background-color: #f5f7fa !important;
+}
+
+/* Button styles */
+.ant-btn-link {
+  padding: 0 4px;
+}
+
+.ant-btn-link:hover {
+  text-decoration: underline;
+}
