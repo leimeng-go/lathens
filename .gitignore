@@ -14,6 +14,8 @@ build/
 athens/cmd/proxy/__debug_bin*
 athens/cmd/proxy/proxy
 athens/cmd/testjaeger/__debug_bin*
+athens/proxy
+athens/proxy_test
 
 # Test binary
 *.test
